@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/AuthProvider'
 import { TestRequestDialog } from '@/features/tests/TestRequestDialog'
 import { Button, cx, EmptyState, ErrorNote, Section, Segmented, Skeleton } from '@/components/ui'
 import { TaskPanel } from '@/features/tasks/TaskPanel'
+import { TrainingNotice } from '@/features/training/Training'
 import { TaskRow } from '@/features/tasks/TaskRow'
 import { Plate } from '@/features/tasks/Plate'
 import { stepCounts, useDashboard, useDaysOff, useSettings } from '@/data/queries'
@@ -131,6 +132,7 @@ export default function Today() {
 
   return (
     <>
+      <TrainingNotice userId={profile?.id} />
       <header className="mb-10">
         <h1 className="text-3xl font-semibold">{fmtDayLong(today)}</h1>
         {loading ? <Skeleton className="mt-4 h-28" /> : blocks.length > 0 && (

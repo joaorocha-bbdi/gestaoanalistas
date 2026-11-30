@@ -2,7 +2,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { EmptyState, ErrorNote, PageHeader, Skeleton, table, cx } from '@/components/ui'
 import { RateBar } from '@/features/metrics/charts'
-import { useAnalysts, useFacts, useProfiles, useSettings } from '@/data/queries'
+import { useAnalysts, useFacts, useProfiles, useSettings, useTraining } from '@/data/queries'
+import { TrainingBadge } from '@/features/training/Training'
 import { computeMetrics, groupBy, pct } from '@/lib/metrics'
 import { addDays, startOfWeek, todayISO } from '@/lib/dates'
 import { effectiveStatus, isOpen } from '@/lib/status'
@@ -18,6 +19,7 @@ export default function Team() {
   const analysts = useAnalysts()
   const week = useFacts({ from: startOfWeek(today), to: addDays(startOfWeek(today), 6) })
   const byUser = groupBy(week.data ?? [], (f) => f.user_id)
+  const training = useTraining()
 
   return (
     <>
@@ -48,7 +50,8 @@ export default function Team() {
                 return (
                   <tr key={a.id} tabIndex={0} className={table.trClick} onClick={() => navigate(`/admin/equipe/${a.id}`)}
                     onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/admin/equipe/${a.id}`) }}>
-                    <td className={table.td}><span className="font-medium">{a.full_name}</span><span className="ml-2 text-sm text-muted">{a.email}</span></td>
+                    <td className={table.td}><span className="font-medium">{a.full_name}</span><span className="ml-2 text-sm text-muted">{a.email}</span>
+                      <TrainingBadge periods={training.data} userId={a.id} className="ml-2" /></td>
                     <td className={table.td}>
                       <div className="flex items-center gap-2">
                         <span className="w-10 text-right font-mono text-sm tnum">{m.efficiency === null ? '—' : m.efficiency.toFixed(0)}</span>
@@ -73,12 +76,15 @@ export function AnalystDetail() {
   const { id } = useParams()
   const profiles = useProfiles()
   const p = profiles.data?.find((x) => x.id === id)
+  const training = useTraining({ userId: id, enabled: !!id })
   return (
     <>
       <Link to="/admin/equipe" className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
         <ArrowLeft className="size-4" aria-hidden /> Equipe
       </Link>
-      <PageHeader title={p?.full_name ?? '…'} meta={p ? `${p.email}${p.active ? '' : ' · inativo'}` : undefined} />
+      <PageHeader title={p?.full_name ?? '…'} meta={p ? `${p.email}${p.active ? '' : ' · inativo'}` : undefined}>
+        {id && <TrainingBadge periods={training.data} userId={id} />}
+      </PageHeader>
       <div className="mb-12"><WeekView userId={id} title="Semana" embedded /></div>
       <PerformanceView userId={id} title="Desempenho" embedded />
     </>

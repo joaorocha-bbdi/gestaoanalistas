@@ -5,7 +5,7 @@ import { addDays } from '@/lib/dates'
 import { DEFAULT_WEIGHTS } from '@/lib/metrics'
 import { applyStepToggle, stepsByTask } from '@/lib/perf'
 import type {
-  ActivityTemplate, AuditEntry, DayOff, Deviation, GateAnswer, Holiday, Payload, Profile, Review,
+  ActivityTemplate, AuditEntry, DayOff, TrainingPeriod, Deviation, GateAnswer, Holiday, Payload, Profile, Review,
   ItemReview, Settings, Submission, TaskFact, TaskInstance, TaskStep,
 } from '@/lib/types'
 
@@ -94,6 +94,42 @@ export function useSetDayOff() {
     },
   })
 }
+
+// ---------------------------------------------------------------------
+// Períodos de treinamento. RLS: gestor vê e altera todos; analista só lê os seus.
+// ---------------------------------------------------------------------
+export function useTraining(opts: { userId?: string; enabled?: boolean } = {}) {
+  return useQuery({
+    queryKey: ['training', opts.userId ?? 'todos'],
+    enabled: opts.enabled ?? true,
+    queryFn: async () => {
+      let q = supabase.from('user_training').select('*')
+      if (opts.userId) q = q.eq('user_id', opts.userId)
+      return must(await q.order('start_date', { ascending: false })) as TrainingPeriod[]
+    },
+  })
+}
+
+function useTrainingMutation<A>(fn: (a: A) => Promise<unknown>) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['training'] })
+      void qc.invalidateQueries({ queryKey: ['facts'] })
+      void qc.invalidateQueries({ queryKey: ['audit'] })
+    },
+  })
+}
+
+export const useAddTraining = () => useTrainingMutation(async (a: { userId: string; start: string; end: string; note?: string | null }) =>
+  must(await supabase.from('user_training').insert({ user_id: a.userId, start_date: a.start, end_date: a.end, note: a.note || null }).select()))
+
+export const useEndTraining = () => useTrainingMutation(async (a: { id: string; end: string }) =>
+  must(await supabase.from('user_training').update({ end_date: a.end }).eq('id', a.id).select()))
+
+export const useDeleteTraining = () => useTrainingMutation(async (id: string) =>
+  must(await supabase.from('user_training').delete().eq('id', id).select()))
 
 // ---------------------------------------------------------------------
 // Tarefas
@@ -357,7 +393,16 @@ export const useReviewTask = () => useTaskMutation(async (a: { id: string; statu
 // ---------------------------------------------------------------------
 // Métricas
 // ---------------------------------------------------------------------
-export interface FactFilter { from: string; to: string; userId?: string; templateId?: string }
+/**
+ * training: 'excluir' (padrão) tira as tarefas de período de treinamento, que não
+ * contam nas métricas da equipe; 'somente' traz só elas; 'todos' traz tudo.
+ * O recorte é feito no navegador: a busca e o cache são os mesmos.
+ */
+export interface FactFilter { from: string; to: string; userId?: string; templateId?: string; training?: 'excluir' | 'somente' | 'todos' }
+
+// Funções estáveis: o recorte só é refeito quando os dados mudam.
+const selectCountable = (rows: TaskFact[]) => rows.filter((r) => !r.training)
+const selectTraining = (rows: TaskFact[]) => rows.filter((r) => r.training)
 
 export function useFacts(f: FactFilter) {
   return useQuery({
@@ -383,6 +428,8 @@ export function useFacts(f: FactFilter) {
       for (const r of rest) rows.push(...(must(r) as TaskFact[]))
       return rows
     },
+    select: f.training === 'todos' ? undefined
+      : f.training === 'somente' ? selectTraining : selectCountable,
   })
 }
 

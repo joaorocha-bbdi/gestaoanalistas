@@ -1,14 +1,15 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AlertTriangle, CalendarOff, Check, ChevronLeft, ChevronRight, Clock, ExternalLink, FlaskConical, PartyPopper, X } from 'lucide-react'
 import {
   Button, cx, EmptyState, ErrorNote, PageHeader, ReviewLabel, Section, Skeleton, StatusLabel,
 } from '@/components/ui'
 import { FieldList } from '@/features/tasks/FieldInput'
+import { TrainingBadge } from '@/features/training/Training'
 import { Block } from '@/features/tasks/TaskPanel'
 import { TaskPanel } from '@/features/tasks/TaskPanel'
 import {
-  useAnalysts, useDaysOff, useDayWork, useFacts, useHolidays, useItemReviews, useSettings, useSteps, useTestRequests, useTextContext,
+  useAnalysts, useDaysOff, useDayWork, useFacts, useHolidays, useItemReviews, useSettings, useSteps, useTestRequests, useTextContext, useTraining,
 } from '@/data/queries'
 import { deliveredOn, summarizeDay, type DaySummary } from '@/lib/daily'
 import { addDays, eachDay, fmtDateTime, fmtDay, fmtDayLong, fmtTime, isoWeekday, localDate, startOfWeek, todayISO, WEEKDAYS_SHORT } from '@/lib/dates'
@@ -50,7 +51,11 @@ export default function Daily() {
   const analystsQ = useAnalysts()
   const holidaysQ = useHolidays()
   // Volta um mês: pega semanais/mensais de outro período enviadas nesta semana.
-  const facts = useFacts({ from: addDays(weekStart, -31), to: weekEnd })
+  // Todas as tarefas, inclusive as de treinamento: o card do analista mostra o que ele fez.
+  // O resumo da equipe por dia ignora o treinamento (não conta nas métricas).
+  const facts = useFacts({ from: addDays(weekStart, -31), to: weekEnd, training: 'todos' })
+  const countable = useMemo(() => (facts.data ?? []).filter((f) => !f.training), [facts.data])
+  const training = useTraining()
   const daysOff = useDaysOff({ from: weekStart, to: weekEnd })
 
   const holidays = new Map((holidaysQ.data ?? []).map((h) => [h.day, h.label]))
@@ -60,9 +65,9 @@ export default function Daily() {
     && (workdays.includes(isoWeekday(d)) || (facts.data ?? []).some((f) => deliveredOn(f, d))))
   const futureDays = eachDay(weekStart, weekEnd).filter((d) => d > today && workdays.includes(isoWeekday(d)))
 
-  const summaries = useMemo(() => new Map(days.map((d) => [d, summarizeDay(facts.data ?? [], d)])),
+  const summaries = useMemo(() => new Map(days.map((d) => [d, summarizeDay(countable, d)])),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [facts.data, days.join()])
+    [countable, days.join()])
 
   const selectedDay = dayParam && dayParam >= weekStart && dayParam <= weekEnd ? dayParam : null
   const selectedUser = selectedDay ? analystsQ.data.find((a) => a.id === userParam) ?? null : null
@@ -119,7 +124,8 @@ export default function Daily() {
                 return (
                   <li key={a.id}>
                     <AnalystCard analyst={a} summary={summarizeDay(facts.data ?? [], selectedDay, a.id)}
-                      offReason={off ? (off.reason ?? '') : undefined} selected={a.id === selectedUser?.id}
+                      offReason={off ? (off.reason ?? '') : undefined}
+                      badge={<TrainingBadge periods={training.data} userId={a.id} day={selectedDay} />} selected={a.id === selectedUser?.id}
                       onClick={() => patch({ analista: a.id === selectedUser?.id ? null : a.id })} />
                   </li>
                 )
@@ -178,8 +184,8 @@ function DayCard({ day, summary: s, holiday, isToday, selected, onClick }: {
   )
 }
 
-function AnalystCard({ analyst, summary: s, offReason, selected, onClick }: {
-  analyst: Profile; summary: DaySummary; offReason?: string; selected: boolean; onClick: () => void
+function AnalystCard({ analyst, summary: s, offReason, badge, selected, onClick }: {
+  analyst: Profile; summary: DaySummary; offReason?: string; badge?: ReactNode; selected: boolean; onClick: () => void
 }) {
   const rate = s.expected ? s.done / s.expected : 0
   return (
@@ -190,6 +196,7 @@ function AnalystCard({ analyst, summary: s, offReason, selected, onClick }: {
         <span className="truncate text-md font-semibold">{analyst.full_name}</span>
         {offReason === undefined && s.expected > 0 && <span className="font-display text-xl font-semibold tabular-nums">{Math.round(rate * 100)}%</span>}
       </span>
+      {badge}
       {offReason !== undefined ? (
         <span className="inline-flex items-center gap-1.5 text-sm text-muted">
           <CalendarOff className="size-4 shrink-0" aria-hidden />Dia desativado{offReason ? `: ${offReason}` : ''}

@@ -71,6 +71,7 @@ begin
   delete from public.reviews
    where reviewer_id = any (demo) or task_id in (select id from public.task_instances where user_id = any (demo));
   delete from public.task_item_reviews where reviewer_id = any (demo);
+  delete from public.user_training where user_id = any (demo);
   delete from public.task_instances where user_id = any (demo);          -- leva junto etapas e aprovações de teste
   update public.settings set updated_by = null where updated_by = any (demo);
 

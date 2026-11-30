@@ -7,7 +7,7 @@ const fact = (o: Partial<TaskFact>): TaskFact => ({
   frequency: 'diaria', period_key: '', ref_date: '2026-11-16', due_at: '2026-11-16T21:00:00Z', curve: null, weight: 1,
   status: 'pendente', review_status: 'nao_revisada', needs_rework: false, submitted_at: null, completed_at: null,
   expected: false, completed: false, on_time: false, has_gates: false, submission_count: 0, gate_block_count: 0,
-  reviewed: false, contested: false, sample_bucket: 0, steps_total: 0, steps_done: 0, sort_order: 0, sequential: true, ...o,
+  reviewed: false, contested: false, sample_bucket: 0, steps_total: 0, steps_done: 0, sort_order: 0, sequential: true, training: false, ...o,
 })
 
 describe('resumo do dia', () => {

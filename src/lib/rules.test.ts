@@ -106,7 +106,7 @@ function fact(p: Partial<TaskFact>): TaskFact {
     weight: 1, status: 'concluida_prazo', review_status: 'nao_revisada', needs_rework: false, submitted_at: null,
     completed_at: null, expected: true, completed: true, on_time: true, has_gates: false, submission_count: 1,
     gate_block_count: 0, reviewed: false, contested: false, sample_bucket: 50,
-    steps_total: 0, steps_done: 0, sort_order: 0, sequential: false, ...p,
+    steps_total: 0, steps_done: 0, sort_order: 0, sequential: false, training: false, ...p,
   }
 }
 
