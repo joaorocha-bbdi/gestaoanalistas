@@ -52,6 +52,7 @@ begin
   delete from public.template_assignments;
   delete from public.template_exclusions;
   delete from public.user_days_off;
+  delete from public.user_training;
 
   update public.settings     set updated_by = null where updated_by = any (alvo);
   update public.useful_links set created_by = null where created_by = any (alvo);

@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
-  Activity, CalendarCheck2, CalendarDays, CalendarRange, Download, FlaskConical, History, Layers, Link2, LayoutDashboard, LogOut, Menu, Monitor, Moon,
+  Activity, CalendarCheck2, CalendarDays, CalendarRange, Download, FlaskConical, GraduationCap, History, Layers, Link2, LayoutDashboard, LogOut, Menu, Monitor, Moon,
   PanelLeftClose, PanelLeftOpen, ScrollText, ShieldCheck, SlidersHorizontal, Sun, UserCog, Users, X,
 } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
@@ -19,6 +19,7 @@ const ANALYST_NAV: NavItem[] = [
   { to: '/desempenho', label: 'Desempenho', icon: Activity },
   { to: '/testes', label: 'Testes', icon: FlaskConical },
   { to: '/links', label: 'Links', icon: Link2 },
+  { to: '/treinamentos', label: 'Treinamentos', icon: GraduationCap },
 ]
 
 const ADMIN_NAV: NavItem[] = [
@@ -33,6 +34,7 @@ const ADMIN_NAV: NavItem[] = [
   { to: '/admin/auditoria', label: 'Auditoria', icon: ScrollText },
   { to: '/admin/exportar', label: 'Exportar', icon: Download },
   { to: '/links', label: 'Links', icon: Link2 },
+  { to: '/treinamentos', label: 'Treinamentos', icon: GraduationCap },
 ]
 
 const COLLAPSE_KEY = 'menu-recolhido'

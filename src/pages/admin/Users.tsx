@@ -6,8 +6,9 @@ import {
 } from '@/components/ui'
 import { useToast } from '@/components/ui/toast'
 import { useAuth } from '@/auth/AuthProvider'
-import { useAssignments, useExclusions, useProfiles, useTemplates } from '@/data/queries'
+import { useAssignments, useExclusions, useProfiles, useTemplates, useTraining } from '@/data/queries'
 import { DaysOffEditor } from '@/features/daysoff/DaysOff'
+import { TrainingBadge, TrainingEditor } from '@/features/training/Training'
 import { FREQ_LABEL } from '@/features/tasks/taskText'
 import { fmtDay, localDate } from '@/lib/dates'
 import { errorMessage } from '@/lib/status'
@@ -54,6 +55,7 @@ export default function Users() {
   const templates = useTemplates()
   const assignments = useAssignments()
   const exclusions = useExclusions()
+  const training = useTraining()
   const [creating, setCreating] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [showInactive, setShowInactive] = useState(false)
@@ -100,6 +102,7 @@ export default function Users() {
                       <span className={cx('size-1.5 rounded-full', p.active ? 'bg-ok' : 'bg-faint')} aria-hidden />
                       {p.active ? 'Ativo' : 'Inativo'}
                     </span>
+                    {p.active && <TrainingBadge periods={training.data} userId={p.id} className="ml-2" />}
                   </td>
                   <td className={cx(table.td, 'text-muted tnum')}>{fmtDay(localDate(p.created_at))}</td>
                 </tr>
@@ -203,6 +206,7 @@ function EditDialog({ profile, onClose }: { profile: Profile; onClose: () => voi
 
         {profile.role === 'analista' && <VisibilityEditor profile={profile} busy={busy !== null} run={run} />}
         {profile.role === 'analista' && profile.active && <DaysOffEditor profile={profile} busy={busy !== null} />}
+        {profile.role === 'analista' && profile.active && <TrainingEditor profile={profile} busy={busy !== null} />}
 
         <div className="space-y-3 border-t border-line pt-4">
           <p className="text-sm font-medium">Acesso</p>

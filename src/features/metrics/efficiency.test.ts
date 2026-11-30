@@ -9,7 +9,7 @@ const f = (ref_date: string, completed: boolean, extra: Partial<TaskFact> = {}):
   status: completed ? 'concluida_prazo' : 'nao_feita', review_status: 'nao_revisada', needs_rework: false,
   submitted_at: null, completed_at: null, expected: true, completed, on_time: completed, has_gates: false,
   submission_count: 0, gate_block_count: 0, reviewed: false, contested: false, sample_bucket: 0,
-  steps_total: 0, steps_done: 0, sort_order: 0, sequential: true, ...extra,
+  steps_total: 0, steps_done: 0, sort_order: 0, sequential: true, training: false, ...extra,
 })
 
 describe('eficiência em porcentagem', () => {

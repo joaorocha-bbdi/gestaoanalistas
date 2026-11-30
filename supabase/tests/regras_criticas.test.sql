@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(100);
+select plan(106);
 
 -- Os testes rodam em qualquer dia: durante o teste, todos os dias contam como expediente.
 update settings set value = '[1,2,3,4,5,6,7]' where key = 'dias_uteis';
@@ -372,6 +372,21 @@ reset role;
 select is((select count(*)::int from user_days_off), 2, 'analista não consegue apagar dia desativado');
 delete from user_days_off where day = '2020-01-16';
 select is((select count(*)::int from v_task_facts where id = 'eeeeeeee-0000-4000-a000-000000000002'), 1, 'reativado o dia, a diária volta a contar');
+
+-- Período de treinamento: tarefas do período ficam marcadas (fora das métricas da equipe)
+select is((select training from v_task_facts where id = 'eeeeeeee-0000-4000-a000-000000000002'), false, 'sem período, a tarefa não é de treinamento');
+insert into user_training (user_id, start_date, end_date, note)
+  values ('aaaaaaaa-0000-4000-a000-000000000001', '2020-01-10', '2020-01-20', 'Integração');
+select is((select training from v_task_facts where id = 'eeeeeeee-0000-4000-a000-000000000002'), true, 'tarefa dentro do período é de treinamento');
+select is((select training from v_task_facts where id = 'cccccccc-0000-4000-a000-000000000011'), false, 'tarefa fora do período continua contando');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-4000-a000-000000000001","role":"authenticated"}', true);
+select is((select count(*)::int from user_training), 1, 'analista vê o próprio período de treinamento');
+select throws_ok($$insert into user_training (user_id, start_date, end_date) values ('aaaaaaaa-0000-4000-a000-000000000001', '2020-02-01', '2020-02-10')$$,
+  '42501', null, 'analista não cria período de treinamento');
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-4000-a000-000000000002","role":"authenticated"}', true);
+select is((select count(*)::int from user_training), 0, 'analista não vê treinamento de outro');
+reset role;
 
 -- Usuário desativado: some de todas as métricas, inclusive o histórico
 update profiles set active = false where id = 'aaaaaaaa-0000-4000-a000-000000000001';

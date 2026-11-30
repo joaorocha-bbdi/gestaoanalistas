@@ -7,7 +7,7 @@ import { ForgotPassword, Login, SetPassword } from '@/pages/auth/AuthPages'
 import Today from '@/pages/analyst/Today'
 import {
   AnalystDetail, Audit, Daily, Export, History, Links, Overview, Performance, Review, Settings, Team, TemplateEditor, Templates,
-  TestApprovals, Tests, Users, Week,
+  TestApprovals, Tests, Treinamentos, Users, Week,
 } from '@/pages/lazy'
 
 // "Hoje" (tela inicial do analista) vai no pacote principal; as demais são
@@ -69,6 +69,7 @@ export default function App() {
           <Route path="desempenho" element={n(<Performance />)} />
           <Route path="testes" element={n(<Tests />)} />
           <Route path="links" element={<Links />} />
+          <Route path="treinamentos" element={<Treinamentos />} />
           <Route path="admin" element={a(<Overview />)} />
           <Route path="admin/diario" element={a(<Daily />)} />
           <Route path="admin/equipe" element={a(<Team />)} />

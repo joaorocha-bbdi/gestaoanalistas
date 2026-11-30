@@ -37,6 +37,7 @@ Ferramenta interna para o gestor acompanhar, atividade por atividade, o que cada
 - **Sequência:** as atividades marcadas como "sequenciais" formam blocos (diário) ou marcos (semanal e mensal) em ordem. Cada período tem a sua sequência: cada atividade só libera quando a anterior do mesmo dia, semana ou mês estiver concluída, mesmo que com atraso. Quem garante é o banco (`task_lock_reason`), não a tela.
 - **Progresso (%):** `etapas marcadas ÷ etapas`. Marcar todas as etapas dá **100%**; o envio continua necessário para concluir o bloco e liberar o próximo. Bloco sem etapas vale 1 ponto, ganho ao concluir. O progresso do dia soma as etapas de todos os blocos.
 - **Dia desativado:** em *Usuários e acessos*, o gestor desativa um dia para um analista (ex.: vai fazer outras atividades). As atividades **diárias** desse dia não aceitam registro e não contam nas métricas; semanais e mensais seguem normais. Reativado o dia, tudo volta a contar (tabela `user_days_off`).
+- **Modo treinamento:** em *Usuários e acessos*, o gestor coloca um analista em treinamento por um período (início e fim, tabela `user_training`). As atividades seguem normais e aceitam registro, mas as que têm data de referência no período ficam **fora das métricas da equipe** (visão geral, equipe, desempenho diário, revisão). O desempenho do treinamento aparece à parte em *Desempenho* (do analista e no detalhe do gestor), e o selo "Em treinamento até dd/mm" aparece nas listas. Encerrado ou removido o período, as atividades seguintes (ou todas, se removido) voltam a contar.
 - **Usuário desativado:** sai de **todas** as métricas, inclusive o histórico, das filas do gestor e dos filtros. Reativado, o histórico volta a contar.
 - **Envio:** exige todas as etapas marcadas, os campos obrigatórios e as verificações (gates) satisfeitas.
 - **Frequências:** o painel do analista tem as abas Diário (4 blocos), Semanal (1 marco: pedido de compras) e Mensal (3 marcos: importação, pesquisa de mercado e testes). O mensal abre no dia 1 e vence no último dia do mês.
@@ -44,6 +45,7 @@ Ferramenta interna para o gestor acompanhar, atividade por atividade, o que cada
 - **Para o admin:** "Avanço de hoje" na visão geral mostra, por analista, o progresso de cada bloco e quem está bloqueado. As análises do check de produtos com giro aparecem em "Análises de produtos com giro".
 - **Solicitar teste (opcional):** na tela Hoje e no menu Testes, o analista pede um teste para uma referência (o que testar, explicação, início e data final prevista). Vai para a aprovação do gestor em *Aprovação de testes*; reprovado volta com a justificativa e pode ser corrigido e reenviado (tabela `test_requests`).
 - **Testes (menu do analista):** cada referência enviada para aprovação no marco mensal de testes, com motivo, início e data final prevista (preenchidos no envio), a decisão do gestor e se o teste ainda não começou, está em andamento ou já passou do prazo.
+- **Treinamentos:** página com um card por categoria (Baterias, Telas, Fontes, Teclados, Memórias e SSDs) que abre o PDF do treinamento numa nova aba. Os PDFs ficam em `public/treinamentos/` e são publicados junto com o site (o link direto abre sem login).
 - **Links:** página com cards (nome, link e para que serve) das ferramentas usadas nas atividades. Todos veem; só o gestor cria, edita e remove (tabela `useful_links`, garantido por RLS).
 - **Rotação de curvas:** segunda A, terça B, quarta C, quinta e sexta D (editável em Parâmetros).
 
@@ -55,13 +57,13 @@ profiles ─┬─< task_instances >── activity_templates ──< template_a
           │        ├─< task_steps (quem marcou e quando)
           │        ├─< task_submissions ──< gate_answers
           │        └─< reviews
-settings (chave/valor) · holidays · audit_log (append-only)
+settings (chave/valor) · holidays · user_days_off · user_training · audit_log (append-only)
 v_task_facts (view, security_invoker) → base de TODAS as métricas
 ```
 
 - **Snapshot por tarefa:** campos, gates e peso são copiados para a tarefa no dia em que ela é gerada. Editar um modelo não muda o passado.
 - **Tentativas de envio:** cada envio fica em `task_submissions`, inclusive os barrados pelo gate. A taxa de bloqueio sai dali.
-- **Métricas:** são calculadas em `src/lib/metrics.ts` a partir das linhas de `v_task_facts`. Não existe contador guardado, então qualquer número da tela pode ser refeito a partir dos dados brutos. Exporte "Tarefas" em CSV para conferir. Tarefas com data de referência em feriado ficam fora da view: o dia não soma nem tira ponto, mesmo que o feriado seja cadastrado depois. O mesmo vale para as diárias de um dia desativado para o analista e para todas as tarefas de usuário desativado.
+- **Métricas:** são calculadas em `src/lib/metrics.ts` a partir das linhas de `v_task_facts`. Não existe contador guardado, então qualquer número da tela pode ser refeito a partir dos dados brutos. Exporte "Tarefas" em CSV para conferir. Tarefas com data de referência em feriado ficam fora da view: o dia não soma nem tira ponto, mesmo que o feriado seja cadastrado depois. O mesmo vale para as diárias de um dia desativado para o analista e para todas as tarefas de usuário desativado. Tarefas em período de treinamento continuam na view com `training = true`; a tela as separa (`useFacts` exclui por padrão).
 
 ## Geração das tarefas
 

@@ -136,6 +136,8 @@ export interface TaskFact {
   steps_done: number
   sort_order: number
   sequential: boolean
+  /** Data de referência dentro de um período de treinamento do analista (fora das métricas da equipe). */
+  training: boolean
 }
 
 export interface GateAnswerRow {
@@ -204,6 +206,9 @@ export interface Holiday { day: string; label: string }
 
 /** Dia desativado para um analista: as diárias do dia não contam nem aceitam registro. */
 export interface DayOff { id: string; user_id: string; day: string; reason: string | null; created_at: string }
+
+/** Período de treinamento: as tarefas com data de referência no intervalo não contam nas métricas da equipe. */
+export interface TrainingPeriod { id: string; user_id: string; start_date: string; end_date: string; note: string | null; created_at: string }
 
 export interface EfficiencyWeights { conclusao: number; pontualidade: number; qualidade: number }
 
