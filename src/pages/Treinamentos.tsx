@@ -3,11 +3,11 @@ import { PageHeader } from '@/components/ui'
 
 /** Materiais de treinamento por categoria. Os PDFs ficam em public/treinamentos. */
 const TRAININGS = [
-  { name: 'Baterias', file: 'baterias.pdf', description: 'Baterias para notebook: identificação, compatibilidade e cuidados.' },
-  { name: 'Telas', file: 'telas.pdf', description: 'Telas para notebook: tamanhos, conectores e compatibilidade.' },
-  { name: 'Fontes', file: 'fontes.pdf', description: 'Fontes para notebook: potência, tensão e tipos de conector.' },
-  { name: 'Teclados', file: 'teclados.pdf', description: 'Teclados para notebook: layouts, modelos e compatibilidade.' },
-  { name: 'Memórias e SSDs', file: 'memorias-e-ssds.pdf', description: 'Memórias e SSDs: padrões, capacidades e compatibilidade.' },
+  { name: 'Baterias', file: 'baterias-guia-completo.pdf', description: 'Baterias para notebook: identificação, compatibilidade e cuidados.' },
+  { name: 'Telas', file: 'telas-guia-completo.pdf', description: 'Telas para notebook: tamanhos, conectores e compatibilidade.' },
+  { name: 'Fontes', file: 'fontes-guia-completo.pdf', description: 'Fontes para notebook: potência, tensão e tipos de conector.' },
+  { name: 'Teclados', file: 'teclados-guia-completo.pdf', description: 'Teclados para notebook: layouts, modelos e compatibilidade.' },
+  { name: 'Memórias e SSDs', file: 'memorias-e-ssds-guia-completo.pdf', description: 'Memórias e SSDs: padrões, capacidades e compatibilidade.' },
 ] as const
 
 const urlOf = (file: string) => `${import.meta.env.BASE_URL}treinamentos/${file}`
